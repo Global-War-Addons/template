@@ -33,6 +33,7 @@ another repository, on disk, in the cloud. The launcher doesn't read them.
 | `catalog/screenshots/` | no | up to 10 screenshots |
 | `.github/workflows/validate.yml` | no | checks `addon.ltx` and `catalog/` on push |
 | `.github/workflows/release.yml` | no | checks the assets when a release is published |
+| `.github/workflows/publish.yml` | no | a release from a `v<version>` tag: packs the files of the repo itself or opens a draft (section 4) |
 | `README.md`, `LICENSE` | no | for GitHub; the launcher doesn't read them |
 
 ## 1. Fill in `addon.ltx`
@@ -284,6 +285,20 @@ Warnings about replacements and resources (they don't block publishing):
    tag in the version list and a warning in the install or update plan, which the player confirms.
 5. **Pre-release** is the beta channel: only players with beta versions enabled see the version. A **Draft** is not
    visible to the catalog CI at all.
+
+**Release from a tag (`publish.yml`).** Pushing a `v<version>` tag is enough (`git tag -a v1.2.0 -m "notes"`,
+`git push origin v1.2.0`). The tag must match `version` in `addon.ltx` at that commit, otherwise the job fails. The
+message of an annotated tag becomes the release notes (`breaks-saves` on its first line works too). Then:
+
+- **The addon files are in the repo** (`gamedata/`, `merge/`, slot folders): the job packs them, checks the package
+  the same way the index CI does and publishes the release with `<id>-<ver>.zip`. If the package has errors, no
+  release is created; the errors are in the Summary.
+- **No addon files in the repo** (the usual case for this template), **a location pack** (`type = location`, its files
+  always stay local) or **files in Git LFS**: the job only opens a **draft** release. Attach `<id>-<ver>.zip` (or all
+  the parts) and press "Publish release" yourself. The launcher's author mode continues this draft.
+
+A release that already exists for the tag (draft or published) is left alone. To re-run for an existing tag:
+Actions → **publish** → Run workflow → `tag`.
 
 Via the GitHub website: "Releases" → "Draft a new release" → tag `v1.2.0` → notes → drag in the zip → "Publish release".
 
