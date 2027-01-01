@@ -35,6 +35,7 @@ another repository, on disk, in the cloud. The launcher doesn't read them.
 | `.github/workflows/release.yml` | no | checks the assets when a release is published |
 | `.github/workflows/publish.yml` | no | a release from a `v<version>` tag: packs the files of the repo itself or opens a draft (section 4) |
 | `README.md`, `LICENSE` | no | for GitHub; the launcher doesn't read them |
+| `AGENTS.md` | no | the addon development rules for agents and people; not a part of the package |
 
 ## 1. Fill in `addon.ltx`
 
@@ -54,6 +55,8 @@ type     = content      ; content | graphics | audio | script | ui | localizatio
 api_min  = 0.1.0        ; Addons API version the addon's code is written for (see "Compatibility").
                         ; Only for an addon with code: [lua], .script files, [plugin]. An addon with content
                         ; only (textures, sounds, DLTX) - leave it out
+game     = Global-War-Dev ; game releases the addon is made for (see "Compatibility"). Without it the launcher
+                        ; does not install the addon. Comma list, * mask, patch bound: 0.5*-Beta, Global-War-Dev >= 0.5.5-patch3
 game_version = v1.4.0   ; game tag the WHOLE-FILE replacements of base files were made against (see below).
                         ; Not needed for an addon without such replacements
 depends  = gw_npc, my_lib >=1.2.0   ; our addon doesn't work without these; the version condition is optional
@@ -346,10 +349,15 @@ can upload the fixed package to the same release again.
 
 ## 6. Compatibility: `api_min`
 
-Compatibility is determined not by the game version but by the "major" of the Addons API version. For `1.x.y` and
-above the major is the first number; for `0.x.y` it is the pair `0.x` (before 1.0, a bump of the second number counts as
-breaking). An addon is compatible if the major of `api_min` matches the engine's major and `api_min` is not newer than
-the engine version.
+The launcher checks `game` first: an addon is installed only into an installation of one of the game releases listed in
+this field. Without `game` the addon is visible in the catalog but is not installed, and the validator warns
+`manifest_no_game`. The format of the field (release tags separated by commas, `*` masks, a lower patch bound `>=`) is
+described in the wiki: `wiki/doc/plugins/manifest.md`, section "Game releases: game".
+
+Then comes the technical `api_min` check. It is determined not by the game version but by the "major" of the Addons API
+version. For `1.x.y` and above the major is the first number; for `0.x.y` it is the pair `0.x` (before 1.0, a bump of
+the second number counts as breaking). An addon is compatible if the major of `api_min` matches the engine's major and
+`api_min` is not newer than the engine version.
 
 | Engine API | Addon `api_min` | Result |
 |---|---|---|
